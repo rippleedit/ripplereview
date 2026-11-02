@@ -10,3 +10,6 @@ CLAUDE.md
 local/
 
 AGENTS.md
+
+# RippleDrop app builds (made by desktop/RippleDrop/build.sh)
+desktop/RippleDrop/build/
