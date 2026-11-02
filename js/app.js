@@ -339,6 +339,7 @@ async function renderSpace(folder, only = null) {
     : [...projects].sort((a, b) => (finishedSet.has(a.name) - finishedSet.has(b.name)) || byJobNumber(a, b));
   // Open the first project still in play: not finished, not fully approved.
   const firstLive = ordered.findIndex((p) => !finishedSet.has(p.name) && stageOf(p.name) !== "approved");
+  if (profile.is_admin) reportStages(all.map((p) => [p.name, finishedSet.has(p.name) ? "finished" : stageOf(p.name)]));
   const openIndex = firstLive === -1 ? 0 : firstLive;
   const face = profile.is_admin
     ? leaderOf(clients?.folders.find((f) => f.folder.toLowerCase() === library.client.toLowerCase())?.logins)?.avatar
@@ -687,7 +688,20 @@ async function gatherHome() {
     stages.set(stageKey(job.folder, job.name), job.stage);
   }
 
+  if (profile.is_admin) reportStages([...jobs.values()].map((job) => [job.name, job.finished ? "finished" : job.stage]));
   return { spaces, cuts, jobs: [...jobs.values()], summary, finished };
+}
+
+// RippleLab shows each job's stage as a badge on its project lists. The stages
+// are worked out here, so the studio's app passes them on as it draws them
+// (by job code, e.g. SIM-20). Fire and forget: nothing waits on it.
+function reportStages(pairs) {
+  const stages = {};
+  for (const [name, stage] of pairs) {
+    const code = parseTitle(name).code;
+    if (code) stages[code] = stage;
+  }
+  if (Object.keys(stages).length) api.stages(stages).catch(() => {});
 }
 
 async function renderHome() {

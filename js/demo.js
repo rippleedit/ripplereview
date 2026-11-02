@@ -144,6 +144,7 @@ export function demoApi() {
     link: (fileId) => wait(CLIPS[allFiles().find((f) => f.id === fileId)?.clip ?? 0]),
     // The short gets a vertical still, the rest landscape ones.
     // One project with ideas from RippleLab, the way the live function answers.
+    stages: () => wait({ ok: true }),
     packaging: () => wait({
       "NIL-11 Webinar Funnel": {
         url: "data:text/html;charset=utf-8," + encodeURIComponent("<body style='margin:0;display:grid;place-items:center;height:100vh;background:#050505;color:#f2f0ea;font:16px system-ui'>RippleLab ideas page (demo)</body>"),

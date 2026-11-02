@@ -22,8 +22,12 @@ approved packages for that job in RippleLab (a separate, private tool). Studio a
 opens RippleLab's live ideas page full screen. The server function's `packaging` action asks RippleLab only
 about job codes in the caller's own folders. Secrets `RIPPLELAB_URL` and `RIPPLELAB_KEY` were added on 24 Sep.
 
+25 Sep: the card shows only a picture icon (the ideas are a surprise until the page opens). The studio's app
+also reports each job's stage (review / notes / approved / finished) to RippleLab through the function's new
+`stages` action, so RippleLab's project lists show the same coloured badges. Needs the function pasted.
+
 Left open:
-- Final check with a real login: Sim → SIM-20 should show the card (RippleLab side verified).
+- ~~Final check with a real login: Sim → SIM-20~~ confirmed 24 Sep.
 - If RippleLab moves to lab.ripple-edit.com, update `RIPPLELAB_URL`.
 
 ## Built 15 Sep 2026: master downloads and client teams

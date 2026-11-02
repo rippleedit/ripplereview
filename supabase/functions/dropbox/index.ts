@@ -645,6 +645,28 @@ async function packaging(profile: Profile, requested: unknown) {
   }
 }
 
+// The stage of each job the studio just looked at ({ "SIM-20": "notes", … }),
+// passed on to RippleLab so its project lists show the same coloured badges.
+// Studio only: the app works the stages out as it draws Home or a client.
+async function stages(profile: Profile, reported: unknown) {
+  requireAdmin(profile);
+  const base = (Deno.env.get("RIPPLELAB_URL") ?? "").replace(/\/+$/, "");
+  const key = Deno.env.get("RIPPLELAB_KEY") ?? "";
+  if (!base || !key || !reported || typeof reported !== "object") return { ok: false };
+  try {
+    const response = await fetch(`${base}/api/review/stages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-ripplelab-key": key },
+      body: JSON.stringify({ stages: reported }),
+      signal: AbortSignal.timeout(6000),
+    });
+    return { ok: response.ok };
+  } catch (error) {
+    console.error("RippleLab", error);
+    return { ok: false };
+  }
+}
+
 // Entry -------------------------------------------------------------------
 
 Deno.serve(async (req) => {
@@ -666,6 +688,7 @@ Deno.serve(async (req) => {
       case "revoke_share_link": return reply(200, await revokeShareLink(profile, body.fileId));
       case "thumbs": return reply(200, await thumbs(profile, body.paths));
       case "packaging": return reply(200, await packaging(profile, body.folder));
+      case "stages": return reply(200, await stages(profile, body.stages));
       case "notes_submitted": return reply(200, await notesSubmitted(profile, body));
       case "approval_changed": return reply(200, await approvalChanged(profile, body));
       case "set_profile":

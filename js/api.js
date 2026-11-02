@@ -62,6 +62,8 @@ async function realApi() {
     thumbs: async (paths) => (await server("thumbs", { paths })).thumbs,
     // Title & thumbnail ideas shortlisted in RippleLab, by project folder name.
     packaging: async (folder) => (await server("packaging", { folder })).ideas ?? {},
+    // Studio only: tell RippleLab each job's stage ({ "SIM-20": "notes" }) for its badges.
+    stages: (stages) => server("stages", { stages }),
 
     async summary(fileIds) {
       if (!fileIds.length) return { comments: [], approvals: [] };
