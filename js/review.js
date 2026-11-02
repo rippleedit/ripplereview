@@ -5,7 +5,7 @@
 
 import { api } from "./api.js";
 import { download, frameOf, snapRate, timecode, toCsv, toResolveEdl, toText } from "./timecode.js";
-import { avatar, copyField, dialog, dropboxLogo, emojiImg, esc, fileSize, href, masterLabel, parseTitle, parseVideo, REACTIONS, relTime, spinner, svg, toast, wireCopy } from "./ui.js";
+import { avatar, copyField, dialog, dropboxLogo, emojiImg, esc, fileSize, href, masterLabel, parseTitle, parseVideo, REACTIONS, relTime, spinner, svg, toast, wireCopy, versionLabel } from "./ui.js";
 
 const ICON = {
   play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
@@ -80,9 +80,9 @@ export async function renderReview(view, { folder, fileId, profile, getLibrary }
                  cut.label.toLowerCase() !== projectName.title.toLowerCase() ? `<span class="tag tag--cut">${esc(cut.label)}</span>` : ""}`}
           <nav class="versions" aria-label="Versions">
             ${video.versions.length > 1
-              ? video.versions.map((v) => `<a href="${href.video(library.client, v.id)}" class="${v.id === fileId ? "is-active" : ""}" ${v.id === fileId ? 'aria-current="page"' : ""}>v${v.label}</a>`).join("")
+              ? video.versions.map((v) => `<a href="${href.video(library.client, v.id)}" class="${v.id === fileId ? "is-active" : ""}" ${v.id === fileId ? 'aria-current="page"' : ""}>${versionLabel(v.label)}</a>`).join("")
               /* A lone version still says which one it is, just with nothing to switch to. */
-              : `<span class="is-active" aria-current="page">v${version.label}</span>`}
+              : `<span class="is-active" aria-current="page">${versionLabel(version.label)}</span>`}
           </nav>
         </span>
         <div class="approval" data-approval></div>
@@ -113,7 +113,7 @@ export async function renderReview(view, { folder, fileId, profile, getLibrary }
           </div>
 
           <div class="review-meta">
-            ${latest.id !== fileId ? `<p class="review-older">You're watching an older cut. <a class="text-link" href="${href.video(library.client, latest.id)}">Open v${latest.label}, the latest →</a></p>` : ""}
+            ${latest.id !== fileId ? `<p class="review-older">You're watching an older cut. <a class="text-link" href="${href.video(library.client, latest.id)}">Open ${versionLabel(latest.label)}, the latest →</a></p>` : ""}
             <p class="review-keys">Space play · ← → one frame · Shift ← → one second</p>
           </div>
         </div>
@@ -831,7 +831,7 @@ export async function renderReview(view, { folder, fileId, profile, getLibrary }
       box.innerHTML = `
         <span class="approved" title="Approved ${esc(new Date(state.approval.approved_at).toLocaleString())}">
           <span class="approved-mark" aria-hidden="true">${svg("check")}</span>
-          <span><strong>v${version.label} approved</strong><small>${esc(state.approval.approved_name)} · ${relTime(state.approval.approved_at)}</small></span>
+          <span><strong>${versionLabel(version.label)} approved</strong><small>${esc(state.approval.approved_name)} · ${relTime(state.approval.approved_at)}</small></span>
           ${member ? "" : `<button type="button" class="icon-button approved-undo" data-unapprove title="Undo approval" aria-label="Undo approval">${svg("undo")}</button>`}
         </span>
         ${state.masterLoading ? `
@@ -845,7 +845,7 @@ export async function renderReview(view, { folder, fileId, profile, getLibrary }
             ${dropboxLogo} Copy Link
           </button>` : ""}`;
     } else {
-      box.innerHTML = member ? "" : `<button type="button" class="button button--solid button--compact" data-approve>${svg("check")} ${profile.is_admin ? `Mark v${version.label} approved` : `Approve v${version.label}`}</button>`;
+      box.innerHTML = member ? "" : `<button type="button" class="button button--solid button--compact" data-approve>${svg("check")} ${profile.is_admin ? `Mark ${versionLabel(version.label)} approved` : `Approve ${versionLabel(version.label)}`}</button>`;
     }
   }
 
@@ -922,7 +922,7 @@ export async function renderReview(view, { folder, fileId, profile, getLibrary }
     if (!ok) return;
     button.disabled = true;
     try {
-      const result = await api.notesSubmitted(fileId, `${projectName.title} — ${cut.label}${cut.rough ? " (rough cut)" : ""} v${version.label}`);
+      const result = await api.notesSubmitted(fileId, `${projectName.title} — ${cut.label}${cut.rough ? " (rough cut)" : ""} ${versionLabel(version.label)}`);
       state.submission = result.submission;
       renderHandover();
       toast("Sent to RippleEdit");
@@ -935,7 +935,7 @@ export async function renderReview(view, { folder, fileId, profile, getLibrary }
   // The studio hears about a sign-off without having to watch the app. The
   // approval itself is already saved, so a failed email changes nothing.
   const notifyApproval = (approved) =>
-    api.approvalChanged?.(fileId, `${projectName.title} — ${cut.label}${cut.rough ? " (rough cut)" : ""} v${version.label}`, approved).catch(() => {});
+    api.approvalChanged?.(fileId, `${projectName.title} — ${cut.label}${cut.rough ? " (rough cut)" : ""} ${versionLabel(version.label)}`, approved).catch(() => {});
 
   // A Dropbox link to the master, straight onto the clipboard. Made on the first
   // click and kept for the next; withdrawing the approval turns it off.

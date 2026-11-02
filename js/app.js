@@ -4,7 +4,7 @@
 
 import { api } from "./api.js";
 import { renderReview } from "./review.js";
-import { avatar, byJobNumber, dialog, projectStage, stageBadge, copyField, esc, guessRatio, href, lastSeen, loginId, loginName, markSeen, parseTitle, parseVideo, relTime, skeletons, slug, spinner, svg, toast, videoStatus, wireCopy } from "./ui.js";
+import { avatar, byJobNumber, dialog, projectStage, stageBadge, copyField, esc, guessRatio, href, lastSeen, loginId, loginName, markSeen, parseTitle, parseVideo, relTime, skeletons, slug, spinner, svg, toast, videoStatus, wireCopy, versionLabel } from "./ui.js";
 
 const auth = document.querySelector("[data-auth]");
 const shell = document.querySelector("[data-shell]");
@@ -315,7 +315,7 @@ async function renderSpace(folder, only = null) {
       <a class="video-card ${fresh ? "is-new" : ""}" style="--ar:${guessRatio(cut)};--i:${index}" href="${href.video(library.client, latest.id)}">
         <div class="video-thumb" data-thumb="${esc(latest.path)}" data-id="${esc(latest.id)}">
           <span class="thumb-left">
-            <span class="chip chip--version">v${latest.label}</span>
+            <span class="chip chip--version">${versionLabel(latest.label)}</span>
             <span class="status status--${status.kind}" title="${esc(status.text)}">${status.icon ? svg(status.icon) : `<i></i>`}${esc(status.short)}</span>
             ${fresh ? `<span class="chip chip--new">${profile.is_admin ? "Notes in" : "New"}</span>` : ""}
           </span>

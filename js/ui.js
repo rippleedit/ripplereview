@@ -244,6 +244,11 @@ export function fileSize(bytes) {
   return bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1e6))} MB`;
 }
 
+// Versions show with two digits, v01, v02 ... v10, whether the file says v1 or v01.
+export function versionLabel(n) {
+  return `v${String(n).padStart(2, "0")}`;
+}
+
 export function titleTag({ code, preview }) {
   return (code ? `<span class="tag tag--code">${esc(code)}</span>` : "")
     + (preview ? `<span class="tag tag--preview">Preview</span>` : "");
