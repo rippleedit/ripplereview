@@ -1,10 +1,11 @@
-# Supabase's free plan pauses a project after 7 days without activity.
-# This pings the database every three days so RippleReview stays awake.
+# Supabase's free plan pauses a project with too little database activity over
+# 7 days; "a few requests each day" is usually enough. One ping every three days
+# was not: the project was paused in Dec 2026. So: every four hours, a few queries.
 name: Keep Supabase awake
 
 on:
   schedule:
-    - cron: "17 6 */3 * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,9 +17,12 @@ jobs:
     steps:
       - name: Ping the database
         run: |
-          curl -fsS -X POST "https://btwfdctachysmcfhlacc.supabase.co/rest/v1/rpc/ping" \
-            -H "apikey: sb_publishable_8owax7EQNZbSqqyc1oVrlg_Eg3c2uvJ" \
-            -H "Content-Type: application/json" -d '{}'
+          for i in 1 2 3; do
+            curl -fsS --retry 3 --max-time 60 -X POST "https://btwfdctachysmcfhlacc.supabase.co/rest/v1/rpc/ping" \
+              -H "apikey: sb_publishable_8owax7EQNZbSqqyc1oVrlg_Eg3c2uvJ" \
+              -H "Content-Type: application/json" -d '{}'
+            sleep 5
+          done
       # GitHub switches off scheduled jobs in repos without activity for 60
       # days. Re-enabling this workflow each run keeps it on.
       - name: Keep this schedule enabled
