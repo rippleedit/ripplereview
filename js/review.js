@@ -171,13 +171,25 @@ export async function renderReview(view, { folder, fileId, profile, getLibrary }
 
   // Player ----------------------------------------------------------------
 
-  let reloadedLink = false;
-  async function loadSource(resumeAt = 0) {
+  let linkAt = 0;             // when the current link was made
+  let retried = false;        // a young link gets one second chance, no more
+  let hasPlayed = false;      // this file has opened here, so its format is fine
+  // Told by the events: a dying link can leave the video paused without saying so.
+  let playing = false;
+  videoEl.addEventListener("play", () => { playing = true; });
+  videoEl.addEventListener("pause", () => { playing = false; });
+  async function loadSource(resumeAt = 0, resumePlaying = false) {
     player.classList.remove("is-ready");
     playerState.hidden = false;
     try {
-      videoEl.src = await api.link(fileId);
-      if (resumeAt) videoEl.addEventListener("loadedmetadata", () => { videoEl.currentTime = resumeAt; }, { once: true });
+      const url = await api.link(fileId);
+      linkAt = Date.now();
+      videoEl.src = url;
+      if (resumeAt || resumePlaying) videoEl.addEventListener("loadedmetadata", () => {
+        videoEl.currentTime = resumeAt;
+        // Not allowed to start by itself: put the play button back.
+        if (resumePlaying) videoEl.play().catch(() => videoEl.dispatchEvent(new Event("pause")));
+      }, { once: true });
     } catch (error) {
       playerState.textContent = error.message;
     }
@@ -186,6 +198,7 @@ export async function renderReview(view, { folder, fileId, profile, getLibrary }
   videoEl.addEventListener("loadedmetadata", () => {
     playerState.hidden = true;
     player.classList.add("is-ready");
+    hasPlayed = true;
     const ratio = videoEl.videoWidth && videoEl.videoHeight ? videoEl.videoWidth / videoEl.videoHeight : 16 / 9;
     // The whole frame follows the picture's shape, not just the video inside it.
     shell.style.setProperty("--ratio", ratio);
@@ -195,14 +208,18 @@ export async function renderReview(view, { folder, fileId, profile, getLibrary }
   });
 
   videoEl.addEventListener("error", () => {
-    // Dropbox links last four hours; a long session gets a fresh one.
-    if (!reloadedLink && videoEl.currentTime > 0) {
-      reloadedLink = true;
-      loadSource(videoEl.currentTime);
+    // Dropbox links last four hours; a long session gets a fresh one each time.
+    // A link that fails within a minute is retried once, so a bad file can't loop.
+    const aged = Date.now() - linkAt > 60000;
+    if (hasPlayed && (aged || !retried)) {
+      retried = true;
+      loadSource(videoEl.currentTime, playing);
       return;
     }
     playerState.hidden = false;
-    playerState.textContent = "This file can't play in the browser. Export an H.264 .mp4 review copy.";
+    playerState.textContent = hasPlayed
+      ? "The video stopped loading. Check your connection, then reload the page."
+      : "This file can't play in the browser. Export an H.264 .mp4 review copy.";
   });
 
   const togglePlay = () => (videoEl.paused ? videoEl.play() : videoEl.pause());
